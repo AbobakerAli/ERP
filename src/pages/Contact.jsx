@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { CheckCircle, Clock, ExternalLink, FileText, Mail, MapPin, Navigation, Paperclip, Phone, Send, ShieldCheck, UploadCloud, X } from 'lucide-react';
+import { CheckCircle, Clock, FileText, Mail, MapPin, Navigation, Paperclip, Phone, Send, ShieldCheck, UploadCloud, X } from 'lucide-react';
 import { SITE } from '@/lib/site';
 
 const contactInfo = [
@@ -25,6 +25,7 @@ const initialFormData = {
   message: '',
 };
 
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xjglbkek';
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const ALLOWED_ATTACHMENT_EXTENSIONS = new Set(['pdf', 'dxf', 'dwg', 'png', 'jpg', 'jpeg', 'svg']);
 const ALLOWED_ATTACHMENT_TYPES = new Set([
@@ -48,38 +49,6 @@ const fieldLimits = {
   quantity: 80,
   deadline: 120,
   message: 2000,
-};
-
-const contactBackend = {
-  async uploadFile(file) {
-    const uploadFile = globalThis.__B44_DB__?.integrations?.Core?.UploadFile;
-
-    if (typeof uploadFile !== 'function') {
-      throw new Error('Contact upload integration is unavailable.');
-    }
-
-    const result = await uploadFile({ file });
-    return typeof result?.file_url === 'string' ? result.file_url : '';
-  },
-  async createSubmission(payload) {
-    const create = globalThis.__B44_DB__?.entities?.ContactSubmission?.create;
-
-    if (typeof create !== 'function') {
-      throw new Error('Contact submission integration is unavailable.');
-    }
-
-    return create(payload);
-  },
-  async sendEmail(payload) {
-    const core = globalThis.__B44_DB__?.integrations?.Core;
-    const sendEmail = core?.SendEmail || core?.sendEmail || core?.Email?.send;
-
-    if (typeof sendEmail !== 'function') {
-      throw new Error('Contact email integration is unavailable.');
-    }
-
-    return sendEmail(payload);
-  },
 };
 
 function cleanText(value, maxLength) {
@@ -125,12 +94,7 @@ function generateCaptcha() {
   return { a, b, answer: a + b };
 }
 
-function buildEmailContent(form, fileUrl, attachmentName) {
-  const attachmentLine = fileUrl
-    ? fileUrl
-    : attachmentName
-      ? `${attachmentName} (please attach this file manually if using the email fallback)`
-      : 'None';
+function buildEmailContent(form, attachmentName) {
   const subject = `RFQ from ${form.name}${form.company ? ` - ${form.company}` : ''}`;
   const body = [
     'New quote request from everreadypin.com',
@@ -147,14 +111,32 @@ function buildEmailContent(form, fileUrl, attachmentName) {
     'Project Details:',
     form.message,
     '',
-    `Attachment: ${attachmentLine}`,
+    `Attachment: ${attachmentName || 'None'}`,
   ].join('\n');
 
   return { subject, body };
 }
 
-function buildMailtoUrl(subject, body) {
-  return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+function buildFormspreePayload(form, emailContent, attachmentFile) {
+  const payload = new FormData();
+
+  payload.append('name', form.name);
+  payload.append('email', form.email);
+  payload.append('company', form.company);
+  payload.append('phone', form.phone);
+  payload.append('material', form.material);
+  payload.append('quantity', form.quantity);
+  payload.append('deadline', form.deadline);
+  payload.append('message', emailContent.body);
+  payload.append('_subject', emailContent.subject);
+  payload.append('_replyto', form.email);
+  payload.append('recipient_email', SITE.email);
+
+  if (attachmentFile) {
+    payload.append('attachment', attachmentFile, attachmentFile.name);
+  }
+
+  return payload;
 }
 
 export default function ContactPage() {
@@ -167,7 +149,6 @@ export default function ContactPage() {
   const [captchaError, setCaptchaError] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [attachmentError, setAttachmentError] = useState('');
-  const [emailFallbackHref, setEmailFallbackHref] = useState('');
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -196,7 +177,6 @@ export default function ContactPage() {
 
     setCaptchaError(false);
     setSubmitError('');
-    setEmailFallbackHref('');
     setIsSubmitting(true);
 
     try {
@@ -223,53 +203,18 @@ export default function ContactPage() {
         return;
       }
 
-      let fileUrl = null;
-      const attachmentName = attachment?.name || '';
+      const emailContent = buildEmailContent(sanitizedForm, attachment?.name || '');
+      const payload = buildFormspreePayload(sanitizedForm, emailContent, attachment);
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        body: payload,
+        headers: {
+          Accept: 'application/json',
+        },
+      });
 
-      if (attachment) {
-        try {
-          fileUrl = await contactBackend.uploadFile(attachment);
-        } catch {
-          fileUrl = null;
-        }
-      }
-
-      const emailContent = buildEmailContent(sanitizedForm, fileUrl, attachmentName);
-      let emailSent = false;
-      let submissionSaved = false;
-
-      try {
-        await contactBackend.sendEmail({
-          to: SITE.email,
-          subject: emailContent.subject,
-          body: emailContent.body,
-          reply_to: sanitizedForm.email,
-        });
-        emailSent = true;
-      } catch {
-        emailSent = false;
-      }
-
-      try {
-        await contactBackend.createSubmission({
-          name: sanitizedForm.name,
-          email: sanitizedForm.email,
-          company: sanitizedForm.company,
-          phone: sanitizedForm.phone,
-          message: `Material: ${sanitizedForm.material || 'N/A'}\nQuantity: ${sanitizedForm.quantity || 'N/A'}\nDeadline: ${sanitizedForm.deadline || 'N/A'}\n\n${sanitizedForm.message}`,
-          attachment_url: fileUrl || '',
-          recipient_email: SITE.email,
-          email_subject: emailContent.subject,
-          email_sent: emailSent,
-          status: 'new',
-        });
-        submissionSaved = true;
-      } catch {
-        submissionSaved = false;
-      }
-
-      if (!emailSent) {
-        setEmailFallbackHref(buildMailtoUrl(emailContent.subject, emailContent.body));
+      if (!response.ok) {
+        throw new Error('Formspree submission failed.');
       }
 
       setSubmitted(true);
@@ -409,19 +354,8 @@ export default function ContactPage() {
                   </div>
                   <h3 className="mb-2 text-2xl font-semibold text-white">Message Sent</h3>
                   <p className="mx-auto max-w-sm text-slate-400">
-                    {emailFallbackHref
-                      ? `Tap the email button below to send this request to ${SITE.email}.`
-                      : `We'll get back to you within 24 hours. For urgent work, call ${SITE.phone}.`}
+                    Your request was sent to {SITE.email}. We&apos;ll get back to you within 24 hours. For urgent work, call {SITE.phone}.
                   </p>
-                  {emailFallbackHref && (
-                    <a
-                      href={emailFallbackHref}
-                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition-colors hover:bg-red-500/20"
-                    >
-                      Send email copy to {SITE.email}
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
                 </motion.div>
               ) : (
                 <>
