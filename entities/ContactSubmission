@@ -20,6 +20,16 @@
     "attachment_url": {
       "type": "string"
     },
+    "recipient_email": {
+      "type": "string"
+    },
+    "email_subject": {
+      "type": "string"
+    },
+    "email_sent": {
+      "type": "boolean",
+      "default": false
+    },
     "status": {
       "type": "string",
       "enum": [

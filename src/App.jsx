@@ -7,6 +7,9 @@ import { SITE } from '@/lib/site';
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
 const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
+const routerBasename = import.meta.env.BASE_URL === '/'
+  ? undefined
+  : import.meta.env.BASE_URL.replace(/\/$/, '');
 
 class AppErrorBoundary extends Component {
   state = { hasError: false };
@@ -86,7 +89,7 @@ function App() {
   }, []);
 
   return (
-    <Router>
+    <Router basename={routerBasename}>
       <AppErrorBoundary>
         <Suspense fallback={<AppShellLoader />}>
           <PublicApp />

@@ -1,3 +1,5 @@
+const assetUrl = (path) => `${import.meta.env.BASE_URL}${path}`.replace(/\/{2,}/g, '/');
+
 export const SITE = {
   name: 'Ever Ready Pin',
   legalName: 'Ever Ready Grinding & Pin Mfg.',
@@ -5,8 +7,10 @@ export const SITE = {
   fax: '815-874-6080',
   email: 'sales@everreadypin.com',
   addressLines: ['5560 International Drive', 'Rockford, IL 61109'],
-  logoUrl: '/logo.png',
-  lineCardUrl: '/line-card.pdf',
+  mapEmbedUrl: 'https://www.google.com/maps?q=5560%20International%20Drive%2C%20Rockford%2C%20IL%2061109&output=embed',
+  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=5560%20International%20Drive%2C%20Rockford%2C%20IL%2061109',
+  logoUrl: assetUrl('logo.png'),
+  lineCardUrl: assetUrl('line-card.pdf'),
 };
 
 export const PAGE_TITLES = {

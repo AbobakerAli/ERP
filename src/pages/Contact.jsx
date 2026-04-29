@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { CheckCircle, Clock, FileText, Mail, Paperclip, Phone, Send, ShieldCheck, UploadCloud, X } from 'lucide-react';
+import { CheckCircle, Clock, ExternalLink, FileText, Mail, MapPin, Navigation, Paperclip, Phone, Send, ShieldCheck, UploadCloud, X } from 'lucide-react';
 import { SITE } from '@/lib/site';
 
 const contactInfo = [
@@ -70,6 +70,16 @@ const contactBackend = {
 
     return create(payload);
   },
+  async sendEmail(payload) {
+    const core = globalThis.__B44_DB__?.integrations?.Core;
+    const sendEmail = core?.SendEmail || core?.sendEmail || core?.Email?.send;
+
+    if (typeof sendEmail !== 'function') {
+      throw new Error('Contact email integration is unavailable.');
+    }
+
+    return sendEmail(payload);
+  },
 };
 
 function cleanText(value, maxLength) {
@@ -115,6 +125,38 @@ function generateCaptcha() {
   return { a, b, answer: a + b };
 }
 
+function buildEmailContent(form, fileUrl, attachmentName) {
+  const attachmentLine = fileUrl
+    ? fileUrl
+    : attachmentName
+      ? `${attachmentName} (please attach this file manually if using the email fallback)`
+      : 'None';
+  const subject = `RFQ from ${form.name}${form.company ? ` - ${form.company}` : ''}`;
+  const body = [
+    'New quote request from everreadypin.com',
+    '',
+    `Name: ${form.name}`,
+    `Email: ${form.email}`,
+    `Company: ${form.company || 'N/A'}`,
+    `Phone: ${form.phone || 'N/A'}`,
+    '',
+    `Material / Steel Grade: ${form.material || 'N/A'}`,
+    `Quantity: ${form.quantity || 'N/A'}`,
+    `Required Deadline: ${form.deadline || 'N/A'}`,
+    '',
+    'Project Details:',
+    form.message,
+    '',
+    `Attachment: ${attachmentLine}`,
+  ].join('\n');
+
+  return { subject, body };
+}
+
+function buildMailtoUrl(subject, body) {
+  return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export default function ContactPage() {
   const [formData, setFormData] = useState(initialFormData);
   const [attachment, setAttachment] = useState(null);
@@ -125,6 +167,7 @@ export default function ContactPage() {
   const [captchaError, setCaptchaError] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [attachmentError, setAttachmentError] = useState('');
+  const [emailFallbackHref, setEmailFallbackHref] = useState('');
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -153,6 +196,7 @@ export default function ContactPage() {
 
     setCaptchaError(false);
     setSubmitError('');
+    setEmailFallbackHref('');
     setIsSubmitting(true);
 
     try {
@@ -180,20 +224,53 @@ export default function ContactPage() {
       }
 
       let fileUrl = null;
+      const attachmentName = attachment?.name || '';
 
       if (attachment) {
-        fileUrl = await contactBackend.uploadFile(attachment);
+        try {
+          fileUrl = await contactBackend.uploadFile(attachment);
+        } catch {
+          fileUrl = null;
+        }
       }
 
-      await contactBackend.createSubmission({
-        name: sanitizedForm.name,
-        email: sanitizedForm.email,
-        company: sanitizedForm.company,
-        phone: sanitizedForm.phone,
-        message: `Material: ${sanitizedForm.material || 'N/A'}\nQuantity: ${sanitizedForm.quantity || 'N/A'}\nDeadline: ${sanitizedForm.deadline || 'N/A'}\n\n${sanitizedForm.message}`,
-        attachment_url: fileUrl || '',
-        status: 'new',
-      });
+      const emailContent = buildEmailContent(sanitizedForm, fileUrl, attachmentName);
+      let emailSent = false;
+      let submissionSaved = false;
+
+      try {
+        await contactBackend.sendEmail({
+          to: SITE.email,
+          subject: emailContent.subject,
+          body: emailContent.body,
+          reply_to: sanitizedForm.email,
+        });
+        emailSent = true;
+      } catch {
+        emailSent = false;
+      }
+
+      try {
+        await contactBackend.createSubmission({
+          name: sanitizedForm.name,
+          email: sanitizedForm.email,
+          company: sanitizedForm.company,
+          phone: sanitizedForm.phone,
+          message: `Material: ${sanitizedForm.material || 'N/A'}\nQuantity: ${sanitizedForm.quantity || 'N/A'}\nDeadline: ${sanitizedForm.deadline || 'N/A'}\n\n${sanitizedForm.message}`,
+          attachment_url: fileUrl || '',
+          recipient_email: SITE.email,
+          email_subject: emailContent.subject,
+          email_sent: emailSent,
+          status: 'new',
+        });
+        submissionSaved = true;
+      } catch {
+        submissionSaved = false;
+      }
+
+      if (!emailSent) {
+        setEmailFallbackHref(buildMailtoUrl(emailContent.subject, emailContent.body));
+      }
 
       setSubmitted(true);
       setFormData(initialFormData);
@@ -279,6 +356,42 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
+
+            <div className="brand-panel overflow-hidden rounded-[2rem]">
+              <div className="p-6">
+                <div className="mb-5 flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-500/15">
+                    <MapPin className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-white">Visit Our Facility</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                      5560 International Drive<br />
+                      Rockford, IL 61109
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={SITE.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white transition-colors hover:border-red-500/30 hover:bg-red-500/10"
+                >
+                  Get Directions
+                  <Navigation className="h-4 w-4 text-red-300" />
+                </a>
+              </div>
+              <div className="relative h-72 border-t border-white/8 bg-slate-900">
+                <iframe
+                  title="Ever Ready Pin location map"
+                  src={SITE.mapEmbedUrl}
+                  className="h-full w-full border-0 grayscale invert-[0.92] hue-rotate-180"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
           </motion.div>
 
           <motion.div
@@ -295,7 +408,20 @@ export default function ContactPage() {
                     <CheckCircle className="h-8 w-8 text-green-400" />
                   </div>
                   <h3 className="mb-2 text-2xl font-semibold text-white">Message Sent</h3>
-                  <p className="mx-auto max-w-sm text-slate-400">We&apos;ll get back to you within 24 hours. For urgent work, call {SITE.phone}.</p>
+                  <p className="mx-auto max-w-sm text-slate-400">
+                    {emailFallbackHref
+                      ? `Tap the email button below to send this request to ${SITE.email}.`
+                      : `We'll get back to you within 24 hours. For urgent work, call ${SITE.phone}.`}
+                  </p>
+                  {emailFallbackHref && (
+                    <a
+                      href={emailFallbackHref}
+                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition-colors hover:bg-red-500/20"
+                    >
+                      Send email copy to {SITE.email}
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
                 </motion.div>
               ) : (
                 <>
