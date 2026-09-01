@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import ModelZoomControls from "./ModelZoomControls";
 
 function createWheelRingGeometry(outerRadius, innerRadius, thickness, segments = 224) {
   const shape = new THREE.Shape();
@@ -90,30 +91,52 @@ function makeTextPlane(renderer, text, color, fontSize, width, height) {
 
 export default function GrindingWheelModel() {
   const mountRef = useRef(null);
+  const zoomControlsRef = useRef({
+    zoomIn: () => {},
+    zoomOut: () => {},
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
-    const width = mount.clientWidth;
-    const height = mount.clientHeight;
+    const initialBounds = mount.getBoundingClientRect();
+    const width = Math.max(initialBounds.width, mount.clientWidth, 1);
+    const height = Math.max(initialBounds.height, mount.clientHeight, 1);
 
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
-    camera.position.set(0, 0.2, 6.2);
+    camera.position.set(0, 0.18, 5.45);
+    const minCameraZ = 2.2;
+    const maxCameraZ = 7;
+    const setCameraZoom = (nextZ) => {
+      camera.position.z = THREE.MathUtils.clamp(nextZ, minCameraZ, maxCameraZ);
+      camera.updateProjectionMatrix();
+    };
+    zoomControlsRef.current = {
+      zoomIn: () => setCameraZoom(camera.position.z - 0.55),
+      zoomOut: () => setCameraZoom(camera.position.z + 0.55),
+    };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.width = "100%";
     mount.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.9);
+    const key = new THREE.DirectionalLight(0xffffff, 2.35);
     key.position.set(4, 5, 6);
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0x8fbaff, 1.2);
+    const fill = new THREE.DirectionalLight(0xffdadc, 1.15);
+    fill.position.set(-3, -1, 4);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0x8fbaff, 1.7);
     rim.position.set(-5, 3, -4);
     scene.add(rim);
 
@@ -122,12 +145,12 @@ export default function GrindingWheelModel() {
     const abrasiveTexture = createAbrasiveTexture();
 
     const abrasiveMat = new THREE.MeshStandardMaterial({
-      color: 0x2a2a2a,
+      color: 0x464646,
       map: abrasiveTexture,
       bumpMap: abrasiveTexture,
-      bumpScale: 0.06,
+      bumpScale: 0.045,
       metalness: 0.02,
-      roughness: 0.98,
+      roughness: 0.92,
     });
 
     const labelWhite = new THREE.MeshStandardMaterial({
@@ -187,6 +210,16 @@ export default function GrindingWheelModel() {
     const boreLipBack = new THREE.Mesh(boreLipGeo, boreMat);
     boreLipBack.position.z = -0.27;
     group.add(boreLipBack);
+
+    const outerLipGeo = new THREE.TorusGeometry(1.75, 0.025, 16, 224);
+
+    const outerLipFront = new THREE.Mesh(outerLipGeo, boreMat);
+    outerLipFront.position.z = 0.255;
+    group.add(outerLipFront);
+
+    const outerLipBack = new THREE.Mesh(outerLipGeo, boreMat);
+    outerLipBack.position.z = -0.255;
+    group.add(outerLipBack);
 
     // Extra grit particles on abrasive face
     const gritMat = new THREE.PointsMaterial({
@@ -289,7 +322,7 @@ export default function GrindingWheelModel() {
     group.add(rpmText);
 
     // Bring full wheel into frame
-    group.scale.set(0.82, 0.82, 0.82);
+    group.scale.set(0.94, 0.94, 0.94);
     group.rotation.x = -0.72;
     group.rotation.z = -0.15;
     scene.add(group);
@@ -324,9 +357,16 @@ export default function GrindingWheelModel() {
       previousY = e.clientY;
     };
 
+    const handleWheel = (e) => {
+      e.preventDefault();
+      hasUserMoved = true;
+      setCameraZoom(camera.position.z + e.deltaY * 0.003);
+    };
+
     mount.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     mount.addEventListener("mousemove", handleMouseMove);
+    mount.addEventListener("wheel", handleWheel, { passive: false });
 
     let animId;
     const animate = () => {
@@ -360,6 +400,11 @@ export default function GrindingWheelModel() {
       mount.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       mount.removeEventListener("mousemove", handleMouseMove);
+      mount.removeEventListener("wheel", handleWheel);
+      zoomControlsRef.current = {
+        zoomIn: () => {},
+        zoomOut: () => {},
+      };
 
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement);
@@ -373,6 +418,7 @@ export default function GrindingWheelModel() {
       redInnerGeo.dispose();
       boreGeo.dispose();
       boreLipGeo.dispose();
+      outerLipGeo.dispose();
       gritGeo.dispose();
       backGritGeo.dispose();
 
@@ -399,6 +445,10 @@ export default function GrindingWheelModel() {
           className="h-full w-full cursor-grab rounded-[1.5rem] active:cursor-grabbing"
         />
       </div>
+      <ModelZoomControls
+        onZoomIn={() => zoomControlsRef.current.zoomIn()}
+        onZoomOut={() => zoomControlsRef.current.zoomOut()}
+      />
     </div>
   );
 }

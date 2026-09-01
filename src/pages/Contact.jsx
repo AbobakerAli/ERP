@@ -252,7 +252,7 @@ export default function ContactPage() {
               Request a <span className="bg-gradient-to-r from-[#d46d71] to-[#f0d6d7] bg-clip-text font-semibold text-transparent">Quote</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg font-light text-slate-400">
-              Share your print, quantities, material callouts, and deadline. We will come back quickly with lead time and pricing guidance.
+              Share your print, quantities, material callouts, and deadline. Our team can follow up with lead time and pricing guidance.
             </p>
           </motion.div>
         </div>
@@ -296,7 +296,7 @@ export default function ContactPage() {
                 <div>
                   <h4 className="font-semibold text-white">Quick-Turn Delivery</h4>
                   <p className="mt-2 text-sm text-slate-400">
-                    Fast turnaround is part of the process. Include your deadline and we will frame the quote around it.
+                    Fast turnaround is available for many jobs. Include your deadline and we will frame the quote around current capacity.
                   </p>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function ContactPage() {
                   </div>
                   <h3 className="mb-2 text-2xl font-semibold text-white">Message Sent</h3>
                   <p className="mx-auto max-w-sm text-slate-400">
-                    Your request was sent to {SITE.email}. We&apos;ll get back to you within 24 hours. For urgent work, call {SITE.phone}.
+                    Your request was sent to {SITE.email}. We&apos;ll follow up as soon as we can. For urgent work, call {SITE.phone}.
                   </p>
                 </motion.div>
               ) : (

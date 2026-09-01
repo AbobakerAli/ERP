@@ -2,16 +2,17 @@ import React from 'react';
 import { motion } from '@/lib/motion';
 import { Circle, Cylinder, Settings, Stethoscope, Target, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import CapabilityImage from '@/components/brand/CapabilityImage';
 import { createPageUrl } from '@/utils';
 import { SITE } from '@/lib/site';
 
 const capabilities = [
-  { icon: Target, title: 'Knockout Pins', value: 'Custom & Standard', description: 'Precision pins for worldwide markets', page: 'KnockoutPins' },
-  { icon: Settings, title: 'Custom Punches', value: 'Made to Spec', description: 'Stamping, piercing, and forming', page: 'CustomPunches' },
-  { icon: Circle, title: 'Centerless Grinding', value: 'High Precision', description: 'Exceptional surface finishes', page: 'CenterlessGrinding' },
-  { icon: Cylinder, title: 'Production Grinding', value: 'Production Volume', description: 'High-capacity grinding services', page: 'ProductionGrinding' },
-  { icon: Zap, title: 'Drill Blanks', value: 'Precision Blanks', description: 'High-speed drill and surgical blanks', page: 'DrillBlanks' },
-  { icon: Stethoscope, title: 'Medical Tooling', value: 'Cutter Blanks', description: 'Specialized medical manufacturing', page: 'MedicalTooling' },
+  { icon: Target, title: 'Knockout Pins', value: 'Custom & Standard', description: 'Precision pins for broad industrial markets', page: 'KnockoutPins', imageKey: 'KO pin', imageAlt: 'Precision knockout pin', imagePosition: 'center top' },
+  { icon: Settings, title: 'Custom Punches', value: 'Made to Spec', description: 'Stamping, piercing, and forming', page: 'CustomPunches', imageKey: 'Etch', imageAlt: 'Custom etched punch', imagePosition: 'center' },
+  { icon: Circle, title: 'Centerless Grinding', value: 'High Precision', description: 'Fine surface finish capability', page: 'CenterlessGrinding', imageKey: 'centerless-grinding', imageAlt: 'Precision ground metal bars', imagePosition: 'center' },
+  { icon: Cylinder, title: 'Production Grinding', value: 'Production Volume', description: 'High-capacity grinding services', page: 'ProductionGrinding', imageKey: 'grinding1', imageAlt: 'Ground shoulder bolts and machined components', imagePosition: 'center' },
+  { icon: Zap, title: 'Drill Blanks', value: 'Precision Blanks', description: 'High-speed drill and surgical blanks', page: 'DrillBlanks', imageKey: 'medical', imageAlt: 'Rounded drill blanks in assorted sizes', imagePosition: 'center' },
+  { icon: Stethoscope, title: 'Medical Tooling', value: 'Cutter Blanks', description: 'Specialized medical manufacturing', page: 'MedicalTooling', imageKey: 'medical-tooling', imageAlt: 'Coated medical tooling blank', imagePosition: 'center' },
 ];
 
 const materials = [
@@ -76,6 +77,14 @@ export default function CapabilitiesPage() {
                   <cap.icon className="h-7 w-7 text-white" />
                 </div>
                 <h3 className="mt-6 text-sm font-medium uppercase tracking-wider text-slate-500">{cap.title}</h3>
+                <CapabilityImage
+                  imageKey={cap.imageKey}
+                  alt={cap.imageAlt}
+                  className="mt-4"
+                  iconClassName="h-6 w-6"
+                  labelClassName="text-[10px]"
+                  objectPosition={cap.imagePosition}
+                />
                 <p className="mt-2 text-3xl font-semibold text-white">{cap.value}</p>
                 <p className="mt-2 text-slate-400">{cap.description}</p>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-red-400 transition-colors group-hover:text-red-300">Learn More</p>
@@ -92,7 +101,7 @@ export default function CapabilitiesPage() {
           className="brand-panel brand-section-soft mb-14 rounded-[2.5rem] px-8 md:px-12"
         >
           <h3 className="mb-2 text-2xl font-semibold text-white">Centerless Grinding Specs</h3>
-          <p className="mb-6 text-sm text-slate-400">State-of-the-art grinding solutions for critical tolerances.</p>
+          <p className="mb-6 text-sm text-slate-400">Grinding solutions for demanding tolerance requirements.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -155,7 +164,7 @@ export default function CapabilitiesPage() {
                 Complete <span className="font-semibold">Service Range</span>
               </h3>
               <p className="mt-4 leading-relaxed text-slate-400">
-                From knockout pins and custom punches to production grinding and medical tooling, the site now presents the full range in one consistent branded system.
+                From knockout pins and custom punches to production grinding and medical tooling, the site presents a broad service range in one consistent branded system.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

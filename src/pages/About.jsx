@@ -4,18 +4,18 @@ import { Award, Factory, Globe, Shield, Users, Zap } from 'lucide-react';
 
 const stats = [
   { icon: Globe, value: 'Since 1981', label: 'In Business' },
-  { icon: Zap, value: '1-2 Days', label: 'Typical Ship Time' },
+  { icon: Zap, value: 'Rush Options', label: 'Typical Availability' },
   { icon: Shield, value: 'ISO 9001:2015', label: 'Certified' },
   { icon: Factory, value: '45,000 sq ft', label: 'Production Space' },
 ];
 
 const values = [
-  'Quick-turn, express-ship delivery worldwide',
+  'Quick-turn and express-ship options',
   'ISO 9001:2015 certified quality management',
-  'Over 100 machines in-house for large capacity',
+  'Over 100 machines in-house for broad capacity',
   'Certificates of Conformance available with shipments',
-  'Full material and process traceability from raw stock to finished part',
-  'Tolerances to +/-.0001" and finishes to 4 micro Ra',
+  'Material and process traceability available by job requirements',
+  'Tolerance and finish capabilities for demanding work',
 ];
 
 const highlights = [

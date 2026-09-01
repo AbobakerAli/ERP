@@ -54,6 +54,7 @@ const Contact = lazy(() => import('./pages/Contact'));
 const CustomPunches = lazy(() => import('./pages/CustomPunches'));
 const DrillBlanks = lazy(() => import('./pages/DrillBlanks'));
 const KnockoutPins = lazy(() => import('./pages/KnockoutPins'));
+const StandardKOPins = lazy(() => import('./pages/StandardKOPins'));
 const MedicalTooling = lazy(() => import('./pages/MedicalTooling'));
 const ProductionGrinding = lazy(() => import('./pages/ProductionGrinding'));
 const Services = lazy(() => import('./pages/Services'));
@@ -68,6 +69,7 @@ export const PAGES = {
     "CustomPunches": CustomPunches,
     "DrillBlanks": DrillBlanks,
     "KnockoutPins": KnockoutPins,
+    "StandardKOPins": StandardKOPins,
     "MedicalTooling": MedicalTooling,
     "ProductionGrinding": ProductionGrinding,
     "Services": Services,

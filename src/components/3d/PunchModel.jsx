@@ -1,8 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import ModelZoomControls from "./ModelZoomControls";
 
 export default function MedicalPinModel() {
   const mountRef = useRef(null);
+  const zoomControlsRef = useRef({
+    zoomIn: () => {},
+    zoomOut: () => {},
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -13,6 +18,16 @@ export default function MedicalPinModel() {
 
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(0, 0.8, 7);
+    const minCameraZ = 2.8;
+    const maxCameraZ = 9.5;
+    const setCameraZoom = (nextZ) => {
+      camera.position.z = THREE.MathUtils.clamp(nextZ, minCameraZ, maxCameraZ);
+      camera.updateProjectionMatrix();
+    };
+    zoomControlsRef.current = {
+      zoomIn: () => setCameraZoom(camera.position.z - 0.7),
+      zoomOut: () => setCameraZoom(camera.position.z + 0.7),
+    };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -178,9 +193,15 @@ export default function MedicalPinModel() {
       previousY = e.clientY;
     };
 
+    const handleWheel = (e) => {
+      e.preventDefault();
+      setCameraZoom(camera.position.z + e.deltaY * 0.004);
+    };
+
     mount.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     mount.addEventListener("mousemove", handleMouseMove);
+    mount.addEventListener("wheel", handleWheel, { passive: false });
 
     let animId;
     const animate = () => {
@@ -207,6 +228,11 @@ export default function MedicalPinModel() {
       mount.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       mount.removeEventListener("mousemove", handleMouseMove);
+      mount.removeEventListener("wheel", handleWheel);
+      zoomControlsRef.current = {
+        zoomIn: () => {},
+        zoomOut: () => {},
+      };
 
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement);
@@ -235,6 +261,10 @@ export default function MedicalPinModel() {
       <div className="absolute inset-x-4 bottom-4 top-20">
         <div ref={mountRef} className="h-full w-full cursor-grab rounded-[1.5rem] active:cursor-grabbing" />
       </div>
+      <ModelZoomControls
+        onZoomIn={() => zoomControlsRef.current.zoomIn()}
+        onZoomOut={() => zoomControlsRef.current.zoomOut()}
+      />
     </div>
   );
 }

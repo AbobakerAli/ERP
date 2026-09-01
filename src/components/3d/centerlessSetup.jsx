@@ -414,6 +414,7 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import ModelZoomControls from "./ModelZoomControls";
 
 function createWheelRingGeometry(outerRadius, innerRadius, thickness, segments = 224) {
   const shape = new THREE.Shape();
@@ -469,6 +470,10 @@ function createAbrasiveTexture() {
 
 export default function CenterlessGrindingSetupModel() {
   const mountRef = useRef(null);
+  const zoomControlsRef = useRef({
+    zoomIn: () => {},
+    zoomOut: () => {},
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -482,6 +487,16 @@ export default function CenterlessGrindingSetupModel() {
       100
     );
     camera.position.set(0, 0.18, 6.6);
+    const minCameraZ = 2.8;
+    const maxCameraZ = 8.5;
+    const setCameraZoom = (nextZ) => {
+      camera.position.z = THREE.MathUtils.clamp(nextZ, minCameraZ, maxCameraZ);
+      camera.updateProjectionMatrix();
+    };
+    zoomControlsRef.current = {
+      zoomIn: () => setCameraZoom(camera.position.z - 0.65),
+      zoomOut: () => setCameraZoom(camera.position.z + 0.65),
+    };
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -523,12 +538,12 @@ export default function CenterlessGrindingSetupModel() {
     });
 
     const regMat = new THREE.MeshStandardMaterial({
-      color: 0x5f5f58,
+      color: 0x6d6d66,
       map: abrasiveTex,
       bumpMap: abrasiveTex,
-      bumpScale: 0.025,
+      bumpScale: 0.04,
       metalness: 0.08,
-      roughness: 0.9,
+      roughness: 0.94,
     });
 
     const steel = new THREE.MeshStandardMaterial({
@@ -648,6 +663,37 @@ export default function CenterlessGrindingSetupModel() {
     regulatingWheel.position.set(0, 0, 0);
     regulatingWheelGroup.add(regulatingWheel);
 
+    const regGritGeo = new THREE.BufferGeometry();
+    const regGritPositions = [];
+    const regGritCount = 620;
+
+    for (let i = 0; i < regGritCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 0.2 + Math.random() * 0.28;
+
+      regGritPositions.push(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius,
+        0.185 + Math.random() * 0.01
+      );
+    }
+
+    regGritGeo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(regGritPositions, 3)
+    );
+
+    const regGritMat = new THREE.PointsMaterial({
+      color: 0xb6b6ad,
+      size: 0.0038,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+    });
+
+    const regGrit = new THREE.Points(regGritGeo, regGritMat);
+    regulatingWheelGroup.add(regGrit);
+
 
     // Workpiece: geometry is rotated so object can spin around Z centerline
     const wpGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.08, 96);
@@ -707,9 +753,15 @@ export default function CenterlessGrindingSetupModel() {
       py = e.clientY;
     };
 
+    const handleWheel = (e) => {
+      e.preventDefault();
+      setCameraZoom(camera.position.z + e.deltaY * 0.0035);
+    };
+
     mount.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     mount.addEventListener("mousemove", handleMouseMove);
+    mount.addEventListener("wheel", handleWheel, { passive: false });
 
     let animId;
 
@@ -743,6 +795,11 @@ export default function CenterlessGrindingSetupModel() {
       mount.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       mount.removeEventListener("mousemove", handleMouseMove);
+      mount.removeEventListener("wheel", handleWheel);
+      zoomControlsRef.current = {
+        zoomIn: () => {},
+        zoomOut: () => {},
+      };
 
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement);
@@ -758,6 +815,7 @@ export default function CenterlessGrindingSetupModel() {
         redInnerGeo,
         blueAccentGeo,
         regGeo,
+        regGritGeo,
         wpGeo,
         restGeo,
       ].forEach((geo) => geo.dispose());
@@ -772,6 +830,7 @@ export default function CenterlessGrindingSetupModel() {
         white,
         blue,
         gritMat,
+        regGritMat,
       ].forEach((mat) => mat.dispose());
 
       abrasiveTex.dispose();
@@ -786,6 +845,10 @@ export default function CenterlessGrindingSetupModel() {
           className="h-full w-full cursor-grab rounded-[1.5rem] active:cursor-grabbing"
         />
       </div>
+      <ModelZoomControls
+        onZoomIn={() => zoomControlsRef.current.zoomIn()}
+        onZoomOut={() => zoomControlsRef.current.zoomOut()}
+      />
     </div>
   );
 }

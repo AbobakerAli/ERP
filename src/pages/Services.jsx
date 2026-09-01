@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { motion } from '@/lib/motion';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import CapabilityImage from '@/components/brand/CapabilityImage';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { useNearViewport } from '@/hooks/use-near-viewport';
@@ -9,15 +10,20 @@ import { useNearViewport } from '@/hooks/use-near-viewport';
 const PinModel = lazy(() => import('@/components/3d/PinModel'));
 const PunchModel = lazy(() => import('@/components/3d/PunchModel'));
 const GrindingWheelModel = lazy(() => import('@/components/3d/GrindingWheelModel'));
+const CenterlessSetupModel = lazy(() => import('@/components/3d/centerlessSetup'));
 
 const services = [
   {
     id: 'ko-pins',
     title: 'Knockout Pins',
     subtitle: 'KO Pins for the Fastener Industry',
-    description: 'Precision knockout pins for fastener and tooling programs with quick-turn availability and consistent metallurgy.',
-    features: ['Quick-turn delivery', 'Custom specifications', 'Standard & custom sizes', 'Superior wear resistance'],
-    stat: 'Same-Day Ship',
+    description: 'Precision knockout pins for fastener and tooling programs with quick-turn options and controlled material selection.',
+    features: ['Quick-turn options', 'Custom specifications', 'Standard & custom sizes', 'Wear-resistant materials'],
+    stat: 'Fast Ship Options',
+    ctaLabel: 'Get a Quote',
+    imageKey: 'KO pin',
+    imageAlt: 'Assorted knockout pins in multiple lengths',
+    imagePosition: 'center top',
     Model: PinModel,
     modelProps: { color: '#d4d4d4', height: 3, radius: 0.15, label: 'Knockout Pin' },
   },
@@ -25,20 +31,42 @@ const services = [
     id: 'punches',
     title: 'Medical Tooling',
     subtitle: 'Stamping, Piercing & Forming',
-    description: 'Custom punches built to print with specialty profiles, premium steels, and optional coating support.',
-    features: ['Custom profiles', 'Premium tool steel', 'Tight tolerances', 'Various tip geometries'],
+    description: 'Custom punches built to print with specialty profiles, selected steels, and optional coating support.',
+    features: ['Custom profiles', 'Tool steel options', 'Close-tolerance work', 'Various tip geometries'],
     stat: 'Made to Print',
+    ctaLabel: 'Get a Quote',
+    imageKey: 'Etch',
+    imageAlt: 'Custom machined punch with hex profile',
+    imagePosition: 'center',
     Model: PunchModel,
     modelProps: { color: '#b0b8c4' },
   },
   {
     id: 'grinding',
-    title: 'Grinding Wheels',
-    subtitle: 'Centerless & Bar Grinding',
-    description: 'Centerless and bar grinding capacity for repeatable finish, dimensional control, and production-scale throughput.',
-    features: ['Centerless grinding', 'Bar grinding', 'Precision surface finish', 'High capacity'],
-    stat: '100+ Machines',
+    title: 'Centerless Grinding Wheels',
+    subtitle: 'Grinding Wheels for Sale',
+    description: 'Industrial grinding wheels available for centerless and bar grinding applications, supplied for dependable finish, dimensional control, and production use.',
+    features: ['Available to order', 'Centerless applications', 'Production-grade abrasive', 'Quote by specification'],
+    stat: 'Now Selling',
+    ctaLabel: 'Request Wheel Quote',
+    imageKey: 'centerless-grinding',
+    imageAlt: 'Precision ground metal bars',
+    imagePosition: 'center',
     Model: GrindingWheelModel,
+    modelProps: {},
+  },
+  {
+    id: 'centerless-setup',
+    title: 'Centerless Setup',
+    subtitle: 'Grinding Wheel | Regulating Wheel | Work Rest',
+    description: 'A closer look at the centerless grinding arrangement, showing the grinding wheel, regulating wheel, workpiece, and rest working together.',
+    features: ['Animated wheel rotation', 'Workpiece positioning', 'Regulating wheel setup', 'Interactive inspection'],
+    stat: 'Process View',
+    ctaLabel: 'Get a Quote',
+    imageKey: 'grinding1',
+    imageAlt: 'Ground shoulder bolts and machined components',
+    imagePosition: 'center',
+    Model: CenterlessSetupModel,
     modelProps: {},
   },
 ];
@@ -121,6 +149,12 @@ function ServiceRow({ service, index }) {
               >
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{service.subtitle}</span>
                 <h2 className="mt-3 text-4xl font-light tracking-tight text-white md:text-5xl">{service.title}</h2>
+                <CapabilityImage
+                  imageKey={service.imageKey}
+                  alt={service.imageAlt}
+                  className="mt-5 min-h-36"
+                  objectPosition={service.imagePosition}
+                />
                 <p className="mt-6 text-lg font-light leading-relaxed text-slate-400">{service.description}</p>
                 <div className="mt-8 grid grid-cols-2 gap-3">
                   {service.features.map((feature) => (
@@ -133,7 +167,7 @@ function ServiceRow({ service, index }) {
                 <div className="mt-10">
                   <Button asChild className="rounded-full bg-gradient-to-r from-red-600 to-black px-8 text-white shadow-lg shadow-red-500/25 hover:from-red-500 hover:to-red-900">
                     <Link to={createPageUrl('Contact')}>
-                      Get a Quote <ArrowRight className="ml-2 h-4 w-4" />
+                      {service.ctaLabel} <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                 </div>

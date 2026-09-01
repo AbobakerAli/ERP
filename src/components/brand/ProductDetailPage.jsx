@@ -3,6 +3,7 @@ import { motion } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import CapabilityImage from '@/components/brand/CapabilityImage';
 import { createPageUrl } from '@/utils';
 import { SITE } from '@/lib/site';
 
@@ -14,6 +15,9 @@ export default function ProductDetailPage({
   intro = [],
   featuresTitle = 'Features',
   features = [],
+  imageKey,
+  imageAlt,
+  imagePosition,
   statLabel = 'Lead Time',
   statValue,
   processLabel = 'Use Case',
@@ -105,6 +109,12 @@ export default function ProductDetailPage({
 
             <div>
               <h3 className="mb-4 text-lg font-semibold text-white">{featuresTitle}</h3>
+              <CapabilityImage
+                imageKey={imageKey}
+                alt={imageAlt || `${title} ${accent}`}
+                className="mb-5 min-h-36"
+                objectPosition={imagePosition}
+              />
               <div className="grid gap-3">
                 {features.slice(0, 6).map((feature) => (
                   <div key={feature} className="flex items-center gap-3">
@@ -118,7 +128,7 @@ export default function ProductDetailPage({
             <div className="brand-panel rounded-3xl p-6">
               <h4 className="font-semibold text-white">Get a Quote</h4>
               <p className="mt-2 text-sm text-slate-400">
-                Share your print, tolerance requirements, quantity, and target lead time. We will respond quickly.
+                Share your print, tolerance requirements, quantity, and target lead time for fast quote follow-up.
               </p>
               <div className="mt-5 flex flex-col gap-2 text-sm text-slate-400">
                 <a href={`tel:${SITE.phone}`} className="flex items-center gap-2 transition-colors hover:text-red-400">

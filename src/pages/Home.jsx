@@ -12,6 +12,7 @@ import {
   TimerReset,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import CapabilityImage from '@/components/brand/CapabilityImage';
 import { SITE } from '@/lib/site';
 import { createPageUrl } from '@/utils';
 import { useNearViewport } from '@/hooks/use-near-viewport';
@@ -40,13 +41,19 @@ const serviceCards = [
     page: 'KnockoutPins',
     stat: '1-2 Day Ship',
     visual: 'pins',
+    imageKey: 'KO pin',
+    imageAlt: 'Assorted knockout pins in multiple lengths',
+    imagePosition: 'center top',
   },
   {
     title: 'Custom Punches',
     desc: 'Extrusion, piercing, and marking punches in the profiles and materials your print requires.',
     page: 'CustomPunches',
-    stat: '3-5x Tool Life',
+    stat: 'Wear-Life Options',
     visual: 'punch',
+    imageKey: 'Etch',
+    imageAlt: 'Custom machined punch with hex profile',
+    imagePosition: 'center',
   },
   {
     title: 'Production Grinding',
@@ -54,14 +61,17 @@ const serviceCards = [
     page: 'ProductionGrinding',
     stat: '100+ Machines',
     visual: 'grinding',
+    imageKey: 'grinding1',
+    imageAlt: 'Ground shoulder bolts and machined components',
+    imagePosition: 'center',
   },
 ];
 
 const volumeFeatures = [
-  'Single parts to 1,000,000+ piece production runs',
+  'Single parts through high-volume production runs',
   '100+ grinding machines running extended-hour shifts',
   '45,000 sq. ft. dedicated manufacturing facility',
-  'Same-day or next-day turnaround on urgent orders',
+  'Rush turnaround options when capacity allows',
 ];
 
 const whyItems = [
@@ -87,14 +97,23 @@ const featuredCapabilities = [
   {
     title: 'Manufacturing',
     items: 'Knockout pins, custom punches, drill blanks, burr blanks, medical tooling',
+    imageKey: 'KO pin',
+    imageAlt: 'Precision knockout pin',
+    imagePosition: 'center top',
   },
   {
     title: 'Grinding Services',
     items: 'Production grinding, centerless grinding, bar grinding, thread grinding, precision cutting',
+    imageKey: 'centerless-grinding',
+    imageAlt: 'Precision ground metal bars',
+    imagePosition: 'center',
   },
   {
     title: 'Inspection & Quality',
     items: 'Surface finishes to 4 micro Ra, concentricity to .0001", CoC and traceability available',
+    imageKey: 'medical-tooling',
+    imageAlt: 'Coated precision tooling blank',
+    imagePosition: 'center',
   },
 ];
 
@@ -118,7 +137,7 @@ const industryTags = ['Fasteners', 'Aerospace', 'Automotive', 'Medical Devices',
 const trustPillars = [
   {
     title: 'Built For Rush Jobs',
-    desc: 'Quote turnaround within 24 hours and fast follow-up on urgent production needs.',
+    desc: 'Fast quote follow-up and scheduling support for urgent production needs.',
     Icon: TimerReset,
   },
   {
@@ -128,7 +147,7 @@ const trustPillars = [
   },
   {
     title: 'Manufacturing Scale',
-    desc: 'A large facility and broad machine count let you scale without requalifying another source.',
+    desc: 'A large facility and broad machine count support scale-up planning with fewer supplier handoffs.',
     Icon: Factory,
   },
   {
@@ -281,7 +300,7 @@ export default function Home() {
                 </div>
                 <div className="rounded-2xl border border-white/20 bg-black/18 px-4 py-3 backdrop-blur-sm shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
                   <p className="text-[10px] uppercase tracking-[0.25em] text-white/65">Rush Capacity</p>
-                  <p className="mt-2 text-sm font-semibold text-white">Same-Day / Next-Day</p>
+                  <p className="mt-2 text-sm font-semibold text-white">Expedite Options</p>
                 </div>
               </div>
 
@@ -364,6 +383,14 @@ export default function Home() {
                 </div>
                 <div className="bg-[linear-gradient(180deg,rgba(42,3,5,0.58),rgba(18,18,18,0.9))] p-8">
                   <h3 className="mb-3 text-xl font-semibold text-white">{card.title}</h3>
+                  <CapabilityImage
+                    imageKey={card.imageKey}
+                    alt={card.imageAlt}
+                    className="mb-5"
+                    iconClassName="h-6 w-6"
+                    labelClassName="text-[10px]"
+                    objectPosition={card.imagePosition}
+                  />
                   <p className="mb-6 text-sm leading-relaxed text-slate-400">{card.desc}</p>
                   <Button asChild variant="ghost" className="h-auto p-0 text-red-400 hover:bg-red-500/10 hover:text-red-300">
                     <Link to={createPageUrl(card.page)}>
@@ -381,7 +408,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 lg:flex-row lg:px-8">
           <div>
             <p className="text-xl font-semibold text-white">Fast quotes. Reliable delivery. Built around your production schedule.</p>
-            <p className="mt-1 text-sm text-red-100">Upload your drawing and get a quote within 24 hours.</p>
+            <p className="mt-1 text-sm text-red-100">Upload your drawing and our team can follow up as quickly as possible.</p>
           </div>
           <Button asChild className="rounded-full bg-white px-8 py-5 text-base font-bold text-red-700 shadow-lg hover:bg-red-50">
             <Link to={createPageUrl('Contact')} className="shrink-0">
@@ -400,7 +427,7 @@ export default function Home() {
                 Scale &amp; <span className="font-semibold">Capacity</span>
               </h2>
               <p className="mt-6 leading-relaxed text-slate-400">
-                From a single prototype to 1,000,000+ production parts, the facility is built to deliver at every scale without sacrificing precision.
+                From a single prototype to larger production programs, the facility is built to support a wide range of scale and precision requirements.
               </p>
               <div className="mt-8 space-y-3">
                 {volumeFeatures.map((item) => (
@@ -494,6 +521,13 @@ export default function Home() {
                 <div className="inline-block rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-400">
                   {study.title}
                 </div>
+                <CapabilityImage
+                  imageKey={study.imageKey}
+                  alt={study.imageAlt}
+                  iconClassName="h-6 w-6"
+                  labelClassName="text-[10px]"
+                  objectPosition={study.imagePosition}
+                />
                 <p className="text-sm leading-relaxed text-slate-300">{study.items}</p>
               </motion.div>
             ))}
@@ -543,13 +577,13 @@ export default function Home() {
                 Request a <span className="font-semibold">Quote</span>
               </h2>
               <p className="mt-6 leading-relaxed text-slate-400">
-                Send a print, specs, or a rough description and the team can respond with pricing and lead time within 24 hours.
+                Send a print, specs, or a rough description and the team can respond with pricing and lead time guidance.
               </p>
               <div className="mt-8 space-y-3">
                 {[
                   'ISO 9001:2015 certified quality system',
-                  'Tolerances to +/-.0001" verified in-house',
-                  '1 to 1,000,000+ parts, any volume',
+                  'Tolerance capability to +/-.0001" verified in-house',
+                  'Low-volume through high-volume production support',
                   'CoC and material certs available',
                   'Worldwide shipping support',
                 ].map((text) => (
@@ -578,8 +612,8 @@ export default function Home() {
             <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="flex flex-col gap-4">
               <Link to={createPageUrl('Contact')}>
                 <div className="group cursor-pointer rounded-3xl border border-red-500/30 bg-gradient-to-br from-red-600 to-red-900 p-8 shadow-2xl shadow-red-500/20 transition-all duration-300 hover:from-red-500 hover:to-red-800">
-                  <h3 className="mb-2 text-2xl font-bold text-white">Get a Quote in 24 Hours</h3>
-                  <p className="mb-6 text-sm text-red-100">Upload your drawing, print, or specs and we will respond fast.</p>
+                  <h3 className="mb-2 text-2xl font-bold text-white">Request a Fast Quote</h3>
+                  <p className="mb-6 text-sm text-red-100">Upload your drawing, print, or specs for fast quote follow-up.</p>
                   <div className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-red-700 transition-colors group-hover:bg-red-50">
                     Open RFQ Form <ArrowRight className="h-4 w-4" />
                   </div>

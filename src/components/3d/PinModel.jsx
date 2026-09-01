@@ -1,8 +1,18 @@
 import React, { useRef, useEffect } from "react";
 import * as THREE from "three";
+import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
+import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
+import helvetikerBold from "three/examples/fonts/helvetiker_bold.typeface.json";
+import ModelZoomControls from "./ModelZoomControls";
+
+const everReadyFont = new FontLoader().parse(helvetikerBold);
 
 export default function EverReadyPinModel({ frame = "default" }) {
   const mountRef = useRef(null);
+  const zoomControlsRef = useRef({
+    zoomIn: () => {},
+    zoomOut: () => {},
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -13,6 +23,16 @@ export default function EverReadyPinModel({ frame = "default" }) {
 
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(0, 1.2, 7);
+    const minCameraZ = 3.2;
+    const maxCameraZ = 9.5;
+    const setCameraZoom = (nextZ) => {
+      camera.position.z = THREE.MathUtils.clamp(nextZ, minCameraZ, maxCameraZ);
+      camera.updateProjectionMatrix();
+    };
+    zoomControlsRef.current = {
+      zoomIn: () => setCameraZoom(camera.position.z - 0.7),
+      zoomOut: () => setCameraZoom(camera.position.z + 0.7),
+    };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -122,6 +142,31 @@ export default function EverReadyPinModel({ frame = "default" }) {
     ring2.position.y = -2.05;
     group.add(ring2);
 
+    const textGeo = new TextGeometry("EverReady", {
+      font: everReadyFont,
+      size: 0.10,
+      depth: 0.008,
+      curveSegments: 16,
+      bevelEnabled: true,
+      bevelThickness: 0.001,
+      bevelSize: 0.001,
+      bevelSegments: 2,
+    });
+
+    textGeo.computeBoundingBox();
+
+    const textWidth = textGeo.boundingBox.max.x - textGeo.boundingBox.min.x;
+    const textMat = new THREE.MeshStandardMaterial({
+      color: 0x6f6f6a,
+      metalness: 1.0,
+      roughness: 0.42,
+    });
+    const textMesh = new THREE.Mesh(textGeo, textMat);
+
+    textMesh.position.set(-textWidth / 2, 2.462, 0.07);
+    textMesh.rotation.x = -Math.PI / 2;
+    group.add(textMesh);
+
     group.rotation.x = 0.25;
     group.rotation.z = -0.35;
     scene.add(group);
@@ -154,9 +199,15 @@ export default function EverReadyPinModel({ frame = "default" }) {
       previousY = e.clientY;
     };
 
+    const handleWheel = (e) => {
+      e.preventDefault();
+      setCameraZoom(camera.position.z + e.deltaY * 0.004);
+    };
+
     mount.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     mount.addEventListener("mousemove", handleMouseMove);
+    mount.addEventListener("wheel", handleWheel, { passive: false });
 
     let animId;
     const animate = () => {
@@ -183,6 +234,11 @@ export default function EverReadyPinModel({ frame = "default" }) {
       mount.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       mount.removeEventListener("mousemove", handleMouseMove);
+      mount.removeEventListener("wheel", handleWheel);
+      zoomControlsRef.current = {
+        zoomIn: () => {},
+        zoomOut: () => {},
+      };
 
       mount.removeChild(renderer.domElement);
       renderer.dispose();
@@ -198,6 +254,9 @@ export default function EverReadyPinModel({ frame = "default" }) {
       darkSteel.dispose();
       highlight.dispose();
       ringMat.dispose();
+
+      textGeo.dispose();
+      textMat.dispose();
     };
   }, []);
 
@@ -210,6 +269,10 @@ export default function EverReadyPinModel({ frame = "default" }) {
       <div className={mountClassName}>
         <div ref={mountRef} className="h-full w-full rounded-[1.5rem]" />
       </div>
+      <ModelZoomControls
+        onZoomIn={() => zoomControlsRef.current.zoomIn()}
+        onZoomOut={() => zoomControlsRef.current.zoomOut()}
+      />
     </div>
   );
 }
